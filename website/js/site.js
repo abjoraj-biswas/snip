@@ -136,6 +136,28 @@
     }
   }
 
+  // Scroll cue: smooth scroll to the product; fade out on scroll where CSS can't do it.
+  const cue = document.getElementById('scroll-cue');
+  if (cue) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    cue.addEventListener('click', (e) => {
+      const target = document.querySelector('.stage-shot') || document.getElementById('product');
+      if (!target) return;
+      e.preventDefault();
+      // Centre the product by its layout box: while it is still small and lowered by the
+      // scroll effect, getBoundingClientRect() would aim at the wrong place.
+      let y = 0;
+      for (let el = target; el; el = el.offsetParent) y += el.offsetTop;
+      const top = y - Math.max(24, (window.innerHeight - target.offsetHeight) / 2);
+      window.scrollTo({ top: Math.max(0, top), behavior: still.matches ? 'auto' : 'smooth' });
+    });
+    if (!(window.CSS && CSS.supports('animation-timeline: scroll()'))) {
+      const update = () => cue.classList.toggle('is-hidden', window.scrollY > 40);
+      addEventListener('scroll', update, { passive: true });
+      update();
+    }
+  }
+
   // Exposed for the tests in design/test-website.mjs
   window.snipSite = { detectSystem, parseRelease };
 

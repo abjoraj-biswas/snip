@@ -72,24 +72,55 @@ main:focus { outline: none; }
 .site-nav a, .footer-links a { color: var(--c-ink-muted); }
 
 /* ---------------------------------------------------------------- hero */
+/* The hero fills the first screen (minus the header) on its own: the product comes into view
+   only when you scroll. On short screens the disc and the spacing shrink with the screen
+   height, so everything fits; when it can't, the hero simply grows (min-height, never a
+   fixed height, so nothing is clipped). The bottom padding keeps room for the scroll cue. */
+:root { --header-h: calc(var(--w-header-pad-y) * 2 + var(--w-button)); }
 .hero {
-  position: relative;
-  display: flex; flex-direction: column; align-items: center; text-align: center;
-  padding-top: 72px; padding-bottom: 48px;
+  position: relative; box-sizing: border-box;
+  min-height: calc(100vh - var(--header-h));
+  min-height: calc(100svh - var(--header-h));
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  --hero-power: clamp(96px, calc(71svh - 404px), var(--w-power));
+  --cue-bottom: clamp(16px, 3svh, 40px);
+  --cue-box: calc(34px + 16px);
+  --gap-disc: clamp(16px, 4.5svh, 40px);
+  --gap-pill: clamp(12px, 2.4svh, 20px);
+  --gap-lead: clamp(14px, 2.8svh, 24px);
+  --gap-actions: clamp(20px, 4svh, 36px);
+  --gap-meta: clamp(10px, 2svh, 18px);
+  padding-top: clamp(12px, 3svh, 56px);
+  padding-bottom: calc(var(--cue-bottom) + var(--cue-box) + clamp(12px, 2.5svh, 32px));
 }
-.power { position: relative; width: var(--w-power); height: var(--w-power); display: grid; place-items: center; margin-bottom: 40px; }
+@media (max-width: 720px) {
+  .hero {
+    --hero-power: clamp(72px, calc(50svh - 322px), 160px);
+    --gap-disc: clamp(14px, 2.4svh, 28px);
+    --gap-pill: clamp(10px, 1.7svh, 20px);
+    --gap-lead: clamp(12px, 1.9svh, 24px);
+    --gap-actions: clamp(18px, 2.8svh, 36px);
+    --gap-meta: clamp(8px, 1.4svh, 18px);
+    padding-top: clamp(8px, 1.5svh, 24px);
+    padding-bottom: calc(var(--cue-bottom) + var(--cue-box) + clamp(8px, 1.5svh, 24px));
+  }
+}
+.power {
+  position: relative; width: var(--hero-power); height: var(--hero-power); flex: none;
+  display: grid; place-items: center; margin-bottom: var(--gap-disc);
+}
 .power::before, .power::after { content: ""; position: absolute; border-radius: 50%; background: var(--c-signal-soft); }
 .power::before { inset: 0; opacity: 0.5; }
-.power::after { inset: var(--w-power-ring); opacity: 0.9; }
+.power::after { inset: calc(var(--hero-power) * 18 / 220); opacity: 0.9; }
 .power-disc {
   position: relative; z-index: 1;
-  width: var(--w-power-disc); height: var(--w-power-disc); border-radius: 50%;
+  width: calc(var(--hero-power) * 150 / 220); height: calc(var(--hero-power) * 150 / 220); border-radius: 50%;
   background: var(--c-signal); display: grid; place-items: center;
   box-shadow: 0 20px 60px -16px rgb(238 75 43 / 0.7);
 }
-.power-disc svg { width: var(--w-power-mark); height: var(--w-power-mark); color: var(--c-on-signal); }
+.power-disc svg { width: calc(var(--hero-power) * 60 / 220); height: calc(var(--hero-power) * 60 / 220); color: var(--c-on-signal); }
 .news {
-  margin: 0 0 20px; display: inline-flex; align-items: center; gap: var(--s-2);
+  margin: 0 0 var(--gap-pill); display: inline-flex; align-items: center; gap: var(--s-2);
   padding: 6px 14px; border-radius: var(--r-pill);
   border: 1px solid var(--c-line); background: var(--c-surface);
   color: var(--c-ink-muted); font-size: var(--w-font-pill); font-weight: var(--fw-control);
@@ -103,10 +134,22 @@ main:focus { outline: none; }
   text-wrap: balance;
 }
 .hero h1 span { color: var(--c-signal); white-space: nowrap; }
-.lead { margin: var(--s-5) 0 0; max-width: 620px; font-size: var(--w-font-lead); line-height: 1.6; color: var(--c-ink-muted); }
-.hero-actions { margin-top: 36px; display: flex; gap: var(--s-3); flex-wrap: wrap; justify-content: center; }
+.lead { margin: var(--gap-lead) 0 0; max-width: 620px; font-size: var(--w-font-lead); line-height: 1.6; color: var(--c-ink-muted); }
+.hero-actions { margin-top: var(--gap-actions); display: flex; gap: var(--s-3); flex-wrap: wrap; justify-content: center; }
 .hero-actions svg { width: 18px; height: 18px; }
-.hero-meta { margin: 18px 0 0; font-size: var(--w-font-pill); color: var(--c-ink-muted); }
+.hero-meta { margin: var(--gap-meta) 0 0; font-size: var(--w-font-pill); color: var(--c-ink-muted); }
+
+/* Scroll cue: a thin mouse at the bottom of the hero; it bobs, fades out as soon as you
+   scroll, and takes you to the product. */
+.scroll-cue {
+  position: absolute; left: 50%; bottom: var(--cue-bottom); margin-left: calc(22px / -2 - 8px);
+  padding: 8px; border-radius: var(--r-pill);
+  color: rgb(245 240 232 / 0.6);
+}
+.scroll-cue:hover { color: var(--c-ink); }
+.scroll-cue svg { width: 22px; height: 34px; }
+.scroll-cue.is-hidden { opacity: 0; visibility: hidden; }
+@media (max-height: 600px) { .scroll-cue { display: none; } }
 
 /* ---------------------------------------------------------------- product stage
    The app in a macOS window on a lit stage (red light and a grid that fades out), its bottom
@@ -280,6 +323,9 @@ main:focus { outline: none; }
 }
 
 /* Loops */
+.scroll-cue { animation: bob 2.4s ease-in-out infinite; }
+.scroll-cue-wheel { animation: wheel 1.8s ease-out infinite; }
+.scroll-cue.is-hidden { transition: opacity .3s, visibility .3s; }
 .power::before { animation: breathe 3.4s ease-in-out infinite; }
 .dot { animation: ping 1.8s ease-out infinite; }
 
@@ -344,11 +390,21 @@ main:focus { outline: none; }
 /* Scroll effects: the app window rises and grows from 90% as it comes into view (never dimmed
    or tilted), the popup glides in after it, and the statement lights up word by word.
    Browsers without scroll-driven animations show the static layout. */
-@keyframes zoomin { from { scale: .9; translate: 0 32px; } to { scale: 1; translate: 0 0; } }
+/* The window starts below the fold: it comes up from a little lower and fades in during the
+   first part of its entry, then stays fully bright and sharp. */
+@keyframes zoomin {
+  from { opacity: 0; scale: .9; translate: 0 72px; }
+  35% { opacity: 1; }
+  to { opacity: 1; scale: 1; translate: 0 0; }
+}
+@keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 6px; } }
+@keyframes wheel { 0% { opacity: 1; translate: 0 0; } 70%, 100% { opacity: 0; translate: 0 6px; } }
+@keyframes cue-out { to { opacity: 0; visibility: hidden; } }
 @keyframes glidein { from { opacity: 0; translate: 56px 24px; } to { opacity: 1; translate: 0 0; } }
 @keyframes lit { to { color: var(--c-ink); } }
 @keyframes lits { to { color: var(--c-signal); } }
 @supports (animation-timeline: view()) {
+  .scroll-cue { animation: bob 2.4s ease-in-out infinite, cue-out linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0px 80px; }
   .zoom { animation: zoomin linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
   .glide { animation: glidein linear both; animation-timeline: view(); animation-range: entry 60% cover 55%; }
   .words { view-timeline: --words block; }
@@ -378,6 +434,7 @@ main:focus { outline: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  .scroll-cue { display: none; }
   .w { color: var(--c-ink) !important; }
   .w.s { color: var(--c-signal) !important; }
 }
