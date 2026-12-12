@@ -20,18 +20,21 @@ at the root of any domain. The few places that need the full address (canonical 
 Graph and Twitter tags, `sitemap.xml`, the Sitemap line in `robots.txt`) say `{{SITE_URL}}`,
 and the build fills it in from:
 
-1. `SITE_URL`, if set (set it in the host's settings once the domain is chosen)
-2. otherwise `CF_PAGES_URL`, which Cloudflare Pages sets on every build
-3. otherwise nothing: the canonical and og:url tags and the sitemap are left out, and the
-   sharing image is linked relatively
+1. the `SITE_URL` environment variable, if set (Cloudflare Pages: it always wins)
+2. otherwise `siteUrl` in `site.config.json`: https://getsnip.pages.dev
+3. with `SITE_URL=none`: no address. The canonical and og:url tags and the sitemap are left
+   out, and the sharing image is linked relatively
+
+Cloudflare's `CF_PAGES_URL` isn't used, because it's each deployment's own address.
 
 Fonts and images get `?v=<content hash>` so `_headers` can cache them for a year.
 
 ## Hosting
 
-- **Cloudflare Pages** (the live site): build command `node website/build.mjs`, output
-  directory `website/dist`, optional environment variable `SITE_URL`. `_headers` (caching and
-  security headers) and `404.html` are copied along.
+- **Cloudflare Pages** (the live site, https://getsnip.pages.dev): build command
+  `node website/build.mjs`, output directory `website/dist`, optional environment variable
+  `SITE_URL` (overrides `site.config.json`). `_headers` (caching and security headers) and
+  `404.html` are copied along.
 - **GitHub Pages** (spare): `.github/workflows/pages.yml`, run by hand only.
 
 ## Updating

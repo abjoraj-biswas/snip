@@ -8,10 +8,12 @@
  * The site's address goes into the few places that need an absolute URL (canonical link,
  * Open Graph and Twitter tags, sitemap.xml, the Sitemap line in robots.txt), written in the
  * sources as {{SITE_URL}}. It comes from, in this order:
- *   1. SITE_URL       set it in the host's settings once the site has its domain
- *   2. CF_PAGES_URL   set by Cloudflare Pages on every build (the deployment's own address)
- *   3. nothing        then the canonical and og:url tags and the sitemap are left out, and
- *                     the sharing image is linked with a relative path, so nothing breaks
+ *   1. SITE_URL       the environment variable (set in Cloudflare Pages: it always wins)
+ *   2. siteUrl        in website/site.config.json, the site's usual address
+ *   3. nothing        with SITE_URL=none, or no siteUrl: the canonical and og:url tags and
+ *                     the sitemap are left out, and the sharing image is linked relatively
+ * Cloudflare's CF_PAGES_URL isn't used: it's each deployment's own address
+ * (abc123.getsnip.pages.dev), and previews should point search engines at the real site.
  * Trailing slashes are removed, so https://snip.example/ and https://snip.example are the same.
  * If the address has a path (https://example.github.io/snip), {{BASE_PATH}} becomes that path
  * (/snip), for the 404 page, which can be shown at any depth and so links from the root.
@@ -26,14 +28,22 @@ import { fileURLToPath } from 'node:url';
 
 const SRC = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(SRC, 'dist');
-const SKIP = new Set(['dist', 'build.mjs', 'README.md', '.DS_Store', 'node_modules']);
+const SKIP = new Set(['dist', 'build.mjs', 'site.config.json', 'README.md', '.DS_Store', 'node_modules']);
 const TEXT = new Set(['.html', '.css', '.xml', '.txt', '.js']);
 const PLACEHOLDER = /\{\{(SITE_URL|BASE_PATH)\}\}/;
 
+function configUrl() {
+  const file = path.join(SRC, 'site.config.json');
+  if (!existsSync(file)) return '';
+  return String(JSON.parse(readFileSync(file, 'utf8')).siteUrl || '');
+}
+
 function siteUrl() {
-  for (const name of ['SITE_URL', 'CF_PAGES_URL']) {
-    const raw = (process.env[name] || '').trim();
+  const sources = [['SITE_URL', process.env.SITE_URL], ['site.config.json', configUrl()]];
+  for (const [name, value] of sources) {
+    const raw = (value || '').trim();
     if (!raw) continue;
+    if (raw.toLowerCase() === 'none') break;  // build without an address
     let url;
     try { url = new URL(raw); } catch { url = null; }
     if (!url || !/^https?:$/.test(url.protocol) || url.search || url.hash) {
@@ -106,4 +116,4 @@ const written = [];
 
 console.log(site.url
   ? `build: website/dist for ${site.url} (from ${site.from}), ${written.length} files`
-  : `build: website/dist without a site address (no SITE_URL or CF_PAGES_URL): relative links, no canonical tag or sitemap, ${written.length} files`);
+  : `build: website/dist without a site address: relative links, no canonical tag or sitemap, ${written.length} files`);

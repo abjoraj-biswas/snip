@@ -46,8 +46,9 @@ jobs:
 
       - name: Website build and download tests (mocked GitHub API)
         run: |
-          node website/build.mjs
+          SITE_URL=none node website/build.mjs
           SITE_URL=https://example.pages.dev node website/build.mjs
+          node website/build.mjs
           node design/test-website.mjs
 
       - name: Zip the extension
