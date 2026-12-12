@@ -136,6 +136,13 @@
     }
   }
 
+  // Chrome starts CSS transitions only once something has animated on the page. With
+  // reduced motion nothing does, so the first link hover would snap instead of fading:
+  // a 1 ms animation that changes nothing starts the clock.
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.animate) {
+    document.documentElement.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 1 });
+  }
+
   // Scroll cue: smooth scroll to the product; fade out on scroll where CSS can't do it.
   const cue = document.getElementById('scroll-cue');
   if (cue) {

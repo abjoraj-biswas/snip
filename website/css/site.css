@@ -353,6 +353,18 @@ main:focus { outline: none; }
 .icon-disc { transition: transform .35s cubic-bezier(.2, .7, .2, 1.6), background-color .3s, color .3s; }
 .card:hover .icon-disc { transform: scale(1.12) rotate(-6deg); background-color: var(--c-signal); color: var(--c-on-signal); }
 
+/* Links fade to their hover colour instead of switching instantly (buttons keep their own
+   transitions, set above) */
+a { transition: color .35s ease, text-decoration-color .35s ease; }
+.faq summary { transition: color .35s ease; }
+
+/* Logos (top bar and footer): the text fades to orange and the mark tilts, with a gentle
+   overshoot; both return the same way. Keyboard focus gets the same, plus the focus ring. */
+.brand, .footer-brand { transition: color .35s ease; }
+.brand svg, .footer-brand svg { transition: transform .45s cubic-bezier(.2, .7, .2, 1.4); }
+.brand:hover, .brand:focus-visible, .footer-brand:hover { color: var(--c-signal-ink); }
+.brand:hover svg, .brand:focus-visible svg, .footer-brand:hover svg { transform: rotate(-12deg) scale(1.08); }
+
 /* Nav underline */
 .site-nav a { position: relative; }
 .site-nav a::after {
@@ -433,8 +445,14 @@ main:focus { outline: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  *, *::before, *::after { animation: none !important; }
+  /* Everything stops moving. Links and logos keep a short colour fade (no tilt or scale);
+     buttons are links too, but stay still. (site.js starts Chrome's animation clock, so the
+     first hover fades too.) */
+  *:not(a, .brand, .footer-brand, .faq summary), *::before, *::after, .btn { transition: none !important; }
+  a, .brand, .footer-brand, .faq summary { transition: color .2s ease; }
   .scroll-cue { display: none; }
+  .brand:hover svg, .brand:focus-visible svg, .footer-brand:hover svg { transform: none; }
   .w { color: var(--c-ink) !important; }
   .w.s { color: var(--c-signal) !important; }
 }
