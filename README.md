@@ -1,12 +1,15 @@
 # Snip
 
+**Website: <https://getsnip.pages.dev/>** · **[Download](https://getsnip.pages.dev/#download)**
+
 **Snip: cut out ads and trackers.** A personal ad blocker: a Chrome extension plus a desktop
 app for **macOS** and **Windows**. **Current version: 1.5.0** (extension and apps).
 
 ## Download
 
-**[Get the latest version](https://github.com/abjoraj-biswas/snip/releases/latest)** for Chrome,
-Mac (Apple chip) and Windows 10/11. The release page has the install steps, and
+**[Download Snip on the website](https://getsnip.pages.dev/#download)** for Chrome, Mac (Apple chip) and
+Windows 10/11: it picks the right file for your computer and has the install steps. The same
+files are on the [latest release](https://github.com/abjoraj-biswas/snip/releases/latest), and
 [CHANGELOG.md](CHANGELOG.md) lists what changed in each version.
 
 ## What's in this repository
