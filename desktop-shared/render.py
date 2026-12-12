@@ -87,6 +87,13 @@ ICONS: dict[str, tuple[list, list]] = {
                  [(16, 7, 2), (10, 17, 2)]),
     "refresh": ([_arc(12, 12, 8, 0, 315), [(20, 4), (20, 8), (16, 8)]], []),
     "warning": ([[(12, 4), (21, 19.5), (3, 19.5), (12, 4)], [(12, 10), (12, 14)], [(12, 16.8), (12, 16.9)]], []),
+    # Appearance: System (a screen), Light (a sun), Dark (a crescent moon)
+    "system": ([[(4, 5), (20, 5), (20, 16), (4, 16), (4, 5)], [(12, 16), (12, 19.5)], [(8, 19.5), (16, 19.5)]], []),
+    "sun": ([[(12 + 7 * math.cos(math.radians(a)), 12 + 7 * math.sin(math.radians(a))),
+              (12 + 9.5 * math.cos(math.radians(a)), 12 + 9.5 * math.sin(math.radians(a)))]
+             for a in range(0, 360, 45)], [(12, 12, 4)]),
+    # the part of a circle (12, 12, r 8) outside a second circle (16, 8, r 6)
+    "moon": ([_arc(12, 12, 8, 3.5, 266.5) + _arc(16, 8, 6, 221.6, 48.4)], []),
 }
 
 # The same shapes as characters of SnipShapes.ttf (made by

@@ -9,7 +9,7 @@ the appearance mode automatically.
 # Colours (light, dark)
 SIGNAL = ("#EE4B2B", "#EE4B2B")
 SIGNAL_STRONG = ("#D63F21", "#D63F21")
-SIGNAL_HOVER = ("#C83A1E", "#E5502F")
+SIGNAL_HOVER = ("#C83A1E", "#C83A1E")
 SIGNAL_SOFT = ("#FCE3DC", "#3A1D15")
 SIGNAL_INK = ("#B8321A", "#FF7A5C")
 SIGNAL_TINT = ("#F7A592", "#FFB8A6")
