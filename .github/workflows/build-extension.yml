@@ -43,6 +43,7 @@ jobs:
           xvfb-run -a node scripts/test-options.mjs
           xvfb-run -a node scripts/test-youtube-offline.mjs
           xvfb-run -a node scripts/test-update.mjs
+          SHOTS_DIR=$SHOTS_DIR/theme xvfb-run -a node scripts/theme-screenshots.mjs
 
       - name: Zip the extension
         # git archive takes only committed files: no _metadata, node_modules or .DS_Store

@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Snip</title>
+  <script src="../lib/theme.js"></script>
   <link rel="stylesheet" href="../styles/tokens.css">
   <link rel="stylesheet" href="../styles/components.css">
   <link rel="stylesheet" href="popup.css">
@@ -10,13 +11,31 @@
 <body>
   <main class="popup" id="app" data-state="loading">
     <header class="topbar">
+      <div class="topbar-side">
       <a class="round-btn" id="statsLink" href="#" title="Statistics" aria-label="Open statistics">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
              stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <path d="M5 20V12M12 20V5M19 20v-5"/>
         </svg>
       </a>
+      </div>
       <span class="wordmark">Snip</span>
+      <div class="topbar-side end">
+      <button class="round-btn theme-btn" id="themeBtn" type="button" title="Appearance" aria-label="Appearance">
+        <svg class="i-system" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
+             stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 5h16v11H4zM12 16v3.5M8 19.5h8"/>
+        </svg>
+        <svg class="i-light" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
+             stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M19.00 12.00L21.50 12.00 M16.95 16.95L18.72 18.72 M12.00 19.00L12.00 21.50 M7.05 16.95L5.28 18.72 M5.00 12.00L2.50 12.00 M7.05 7.05L5.28 5.28 M12.00 5.00L12.00 2.50 M16.95 7.05L18.72 5.28"/>
+        </svg>
+        <svg class="i-dark" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
+             stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19.99 12.49A8 8 0 1 1 11.51 4.01A6 6 0 0 0 19.99 12.49z"/>
+        </svg>
+      </button>
       <a class="round-btn" id="openOptions" href="#" title="Settings" aria-label="Open settings">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
              stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -25,6 +44,7 @@
           <circle cx="10" cy="17" r="2"/>
         </svg>
       </a>
+      </div>
     </header>
 
     <a class="update-banner" id="updateBanner" href="#" hidden>

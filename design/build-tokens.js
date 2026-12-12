@@ -5,7 +5,7 @@
  *   node design/build-tokens.js
  *
  * Writes:
- *   chrome-extension/styles/tokens.css   CSS custom properties (light + dark)
+ *   chrome-extension/styles/tokens.css   CSS custom properties (light + dark, and [data-theme] overrides)
  *   desktop-shared/theme.py              Python constants for CustomTkinter
  *
  * Both UIs read colours, sizes and spacing ONLY from these generated files.
@@ -54,10 +54,22 @@ ${scalars}
 ${vars('light')}
 }
 
+/* System: follow the OS, unless the user chose a theme (data-theme on <html>, set by lib/theme.js). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
 ${vars('dark').replace(/^/gm, '  ')}
   }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+${vars('light')}
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+${vars('dark')}
 }
 `;
 }

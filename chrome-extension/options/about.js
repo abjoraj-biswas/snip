@@ -98,8 +98,20 @@ export function saveFile(data, name) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/** Appearance (System / Light / Dark): lib/theme.js applies and saves it. */
+function wireTheme() {
+  const buttons = [...document.querySelectorAll('#themeChoice [data-theme-choice]')];
+  const show = (theme) => {
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.themeChoice === theme));
+  };
+  show(window.snipTheme.get());
+  window.snipTheme.onChange(show);  // also when the popup changes it
+  for (const b of buttons) b.addEventListener('click', () => window.snipTheme.set(b.dataset.themeChoice));
+}
+
 export function wireAbout(tools) {
   ({ send, toast } = tools);
+  wireTheme();
   onClick('checkBtn', async () => {
     const check = send('checkForUpdate');
     check.catch(() => {}); // it may fail while the next line runs; handled below
