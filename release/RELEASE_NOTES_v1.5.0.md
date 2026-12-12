@@ -32,6 +32,27 @@ All downloads, and help with installing, are also on the website: <https://getsn
 
 There's no download for Macs with an Intel chip. You can [build the app yourself](https://github.com/abjoraj-biswas/snip#build-the-app) on one.
 
+## Opening Snip on a Mac for the first time
+Snip isn't notarized by Apple yet, so macOS shows **"Snip" Not Opened** the first time. Snip is free and open source, and you can check the download against the SHA-256 checksums below. To open it:
+
+**macOS 15 (Sequoia) and newer**
+1. Unzip the download and drag **Snip.app** into **Applications**.
+2. Open Snip once. When the warning appears, click **Done** (not Move to Bin).
+3. Open **System Settings → Privacy & Security**, scroll down to the message about Snip, and click **Open Anyway**.
+4. Enter your Mac password, then click **Open**.
+
+**macOS 14 (Sonoma) and older**
+Right-click **Snip.app** → **Open** → **Open**.
+
+You only need to do this once; after that Snip opens normally.
+
+**Advanced (Terminal):** if you prefer, run this once after moving Snip to Applications:
+```
+xattr -dr com.apple.quarantine /Applications/Snip.app
+```
+
+Don't turn off Gatekeeper for your whole Mac. These steps only allow Snip.
+
 ## Install
 
 ### Chrome
