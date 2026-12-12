@@ -74,8 +74,8 @@ app = BUNDLE(
     info_plist={
         'CFBundleName': 'Snip',
         'CFBundleDisplayName': 'Snip',
-        'CFBundleShortVersionString': '1.5.0',
-        'CFBundleVersion': '1.5.0',
+        'CFBundleShortVersionString': '1.6.0',
+        'CFBundleVersion': '1.6.0',
         'NSHumanReadableCopyright': 'Snip: cut out ads and trackers.',
         'NSHighResolutionCapable': True,
     },

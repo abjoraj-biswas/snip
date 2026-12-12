@@ -30,7 +30,7 @@
 ; that folder yourself to remove them (see the README).
 
 #define AppName "Snip"
-#define AppVersion "1.5.0"
+#define AppVersion "1.6.0"
 #define AppURL "https://github.com/abjoraj-biswas/snip"
 #define AppExe "Snip.exe"
 #define HostExe "SnipHost.exe"

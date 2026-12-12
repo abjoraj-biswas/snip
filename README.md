@@ -3,7 +3,7 @@
 **Website: <https://getsnip.pages.dev/>** · **[Download](https://getsnip.pages.dev/#download)**
 
 **Snip: cut out ads and trackers.** A personal ad blocker: a Chrome extension plus a desktop
-app for **macOS** and **Windows**. **Current version: 1.5.0** (extension and apps).
+app for **macOS** and **Windows**. **Current version: 1.6.0** (extension and apps).
 
 ## Download
 
