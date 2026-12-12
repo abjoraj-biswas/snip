@@ -139,6 +139,9 @@ main:focus { outline: none; }
 .hero-actions svg { width: 18px; height: 18px; }
 .hero-meta { margin: var(--gap-meta) 0 0; font-size: var(--w-font-pill); color: var(--c-ink-muted); }
 
+/* 404 page: the hero on its own, without the scroll cue's space */
+.hero.not-found { padding-bottom: clamp(32px, 6svh, 72px); }
+
 /* Scroll cue: a thin mouse at the bottom of the hero; it bobs, fades out as soon as you
    scroll, and takes you to the product. */
 .scroll-cue {

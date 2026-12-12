@@ -15,7 +15,7 @@
  * Also renders the sharing image, website/images/social.png (1200×630), from
  * design/website-social.html.
  */
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -103,8 +103,6 @@ const browser = await chromium.launch();
 {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
   await page.goto(`file://${path.join(ROOT, 'design', 'website-social.html')}`);
-  const { url } = JSON.parse(readFileSync(path.join(ROOT, 'design', 'website.json'), 'utf8'));
-  await page.evaluate((u) => { document.getElementById('url').textContent = u.replace(/^https:\/\//, '').replace(/\/$/, ''); }, url);
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: path.join(ROOT, 'website', 'images', 'social.png') });
   await page.close();

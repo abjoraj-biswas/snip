@@ -4,16 +4,19 @@
  *
  *   PLAYWRIGHT_DIR=<folder with node_modules/playwright> node design/test-website.mjs
  *
- * Serves website/ from a fake origin, answers api.github.com itself (nothing is
+ * Serves website/dist (the built site: node website/build.mjs) from a fake origin, answers api.github.com itself (nothing is
  * contacted), and checks Mac, Windows, Linux, phones and iPads; an API failure,
  * no release yet, a release missing a file, odd answers, the sessionStorage cache,
  * and the page without JavaScript. Fails on any console error or CSP violation.
  */
 import { createRequire } from 'node:module';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const SITE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'website');
+// The built site, as it is deployed (run node website/build.mjs first)
+const SITE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'website', 'dist');
+if (!existsSync(path.join(SITE, 'index.html'))) { console.error('website/dist is missing: run node website/build.mjs first'); process.exit(1); }
 const ORIGIN = 'http://snip.test';
 const API = 'https://api.github.com/repos/abjoraj-biswas/snip/releases/latest';
 const FALLBACK = 'https://github.com/abjoraj-biswas/snip/releases/latest';
