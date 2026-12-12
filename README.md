@@ -10,7 +10,9 @@ app for **macOS** and **Windows**. **Current version: 1.5.0** (extension and app
 **[Download Snip on the website](https://getsnip.pages.dev/#download)** for Chrome, Mac (Apple chip) and
 Windows 10/11: it picks the right file for your computer and has the install steps. The same
 files are on the [latest release](https://github.com/abjoraj-biswas/snip/releases/latest), and
-[CHANGELOG.md](CHANGELOG.md) lists what changed in each version.
+[CHANGELOG.md](CHANGELOG.md) lists what changed in each version. On a Mac, macOS asks you to
+allow Snip the first time: see [Opening Snip on a Mac for the first
+time](#opening-snip-on-a-mac-for-the-first-time).
 
 ## What's in this repository
 
@@ -415,10 +417,27 @@ This installs the requirements into `desktop-mac/.venv`, runs the shared and mac
 generates the icons, builds **`desktop-mac/dist/Snip.app`** from `Snip.spec` and
 ad-hoc signs it. Drag it to **/Applications**. (GitHub Actions also builds it: see section 6.)
 
-**First launch: "unidentified developer".** The app isn't notarized (that needs a paid Apple
-Developer account). Open it once, close the warning, then go to **System Settings → Privacy &
-Security** and click **Open Anyway**. On macOS 14 or older, right-click the app → **Open** also
-works. Only once.
+### Opening Snip on a Mac for the first time
+
+Snip isn't notarized by Apple yet, so macOS shows **"Snip" Not Opened** the first time. Snip is free and open source, and you can check the download against the SHA-256 checksums on the [release page](https://github.com/abjoraj-biswas/snip/releases/latest). To open it:
+
+**macOS 15 (Sequoia) and newer**
+1. Unzip the download and drag **Snip.app** into **Applications**.
+2. Open Snip once. When the warning appears, click **Done** (not Move to Bin).
+3. Open **System Settings → Privacy & Security**, scroll down to the message about Snip, and click **Open Anyway**.
+4. Enter your Mac password, then click **Open**.
+
+**macOS 14 (Sonoma) and older**\
+Right-click **Snip.app** → **Open** → **Open**.
+
+You only need to do this once; after that Snip opens normally.
+
+**Advanced (Terminal):** if you prefer, run this once after moving Snip to Applications:
+```
+xattr -dr com.apple.quarantine /Applications/Snip.app
+```
+
+Don't turn off Gatekeeper for your whole Mac. These steps only allow Snip.
 
 ### Where things are stored (macOS)
 
