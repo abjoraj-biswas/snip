@@ -41,6 +41,7 @@ import legacy
 APP_NAME = "Snip"
 APP_VERSION = "1.5.0"
 TAGLINE = "Snip: cut out ads and trackers."
+WEBSITE_URL = "https://getsnip.pages.dev/"
 SHARED_DIR = Path(__file__).resolve().parent
 
 

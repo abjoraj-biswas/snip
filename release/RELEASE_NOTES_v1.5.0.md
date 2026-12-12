@@ -28,6 +28,8 @@ The full list is in the [changelog](https://github.com/abjoraj-biswas/snip/blob/
 | **Windows** 10 and 11, installer (recommended) | [Snip-Setup-v1.5.0.exe](https://github.com/abjoraj-biswas/snip/releases/download/v1.5.0/Snip-Setup-v1.5.0.exe) |
 | **Windows** 10 and 11, without installing | [Snip-Windows-portable-v1.5.0.zip](https://github.com/abjoraj-biswas/snip/releases/download/v1.5.0/Snip-Windows-portable-v1.5.0.zip) |
 
+All downloads, and help with installing, are also on the website: <https://getsnip.pages.dev/>
+
 There's no download for Macs with an Intel chip. You can [build the app yourself](https://github.com/abjoraj-biswas/snip#build-the-app) on one.
 
 ## Install
@@ -81,4 +83,4 @@ To check that a download is complete and unchanged, compare its SHA-256 checksum
 
 <!-- checksums -->
 
-**Help and full guide:** [github.com/abjoraj-biswas/snip](https://github.com/abjoraj-biswas/snip#readme)
+**Website:** [getsnip.pages.dev](https://getsnip.pages.dev/) · **Help and full guide:** [github.com/abjoraj-biswas/snip](https://github.com/abjoraj-biswas/snip#readme)

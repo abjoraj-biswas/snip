@@ -7,6 +7,9 @@
  *   node scripts/bump-version.mjs --check          fail if the files disagree
  *   node scripts/bump-version.mjs --check v1.5.0   ... or aren't this version, or
  *                                                  its notes/changelog are missing
+ *                                                  or unfinished
+ *
+ * A new version's notes start as a copy of release/RELEASE_NOTES_TEMPLATE.md.
  *
  * The sidebar ("Version 1.5") and --version read APP_VERSION, so they follow.
  */
@@ -46,6 +49,8 @@ if (!arg || arg === '--check') {
     if (wanted !== `v${version}`) die(`the files say ${version}, not ${wanted}`);
     const notes = `release/RELEASE_NOTES_v${version}.md`;
     if (!existsSync(file(notes))) die(`${notes} is missing`);
+    const todo = readFileSync(file(notes), 'utf8').match(/\{\{[^{}\n]*\}\}/);
+    if (todo) die(`${notes} isn't finished: replace ${todo[0]}`);
     if (!readFileSync(file('CHANGELOG.md'), 'utf8').includes(`## [${version}]`)) die(`CHANGELOG.md has no entry for ${version}`);
   }
   console.log(version);
@@ -56,5 +61,11 @@ if (!arg || arg === '--check') {
     writeFileSync(file(rel), text.replace(new RegExp(pattern), (_, before, old, after) => before + arg + after));
   }
   console.log(`✓ ${arg} (was ${[...new Set(found.map((f) => f.version))].join(' / ')})`);
-  console.log(`Next: write release/RELEASE_NOTES_v${arg}.md and add ${arg} to CHANGELOG.md.`);
+  const notes = `release/RELEASE_NOTES_v${arg}.md`;
+  if (!existsSync(file(notes))) {
+    writeFileSync(file(notes), readFileSync(file('release/RELEASE_NOTES_TEMPLATE.md'), 'utf8').replaceAll('{{VERSION}}', arg));
+    console.log(`Next: fill in ${notes} (made from the template) and add ${arg} to CHANGELOG.md.`);
+  } else {
+    console.log(`Next: write ${notes} and add ${arg} to CHANGELOG.md.`);
+  }
 }
