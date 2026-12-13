@@ -621,6 +621,15 @@ class WindowsPlatform(Platform):
             self.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_USER_MODEL_ID)
         except Exception:  # noqa: BLE001
             pass
+        # CustomTkinter colours the main window's title bar by hiding and showing
+        # the whole window, which flashes on every theme switch. on_appearance_changed()
+        # sets it in place instead. (Dialogs keep CustomTkinter's way: it runs
+        # only before they are first shown.)
+        try:
+            import customtkinter as ctk
+            ctk.CTk._deactivate_windows_window_header_manipulation = True
+        except Exception:  # noqa: BLE001
+            pass
 
     def register_font(self, path: str) -> bool:
         return self.windll.gdi32.AddFontResourceExW(path, FR_PRIVATE, 0) > 0

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snip · Settings</title>
   <link rel="icon" href="../icons/icon32.png">
+  <script src="../lib/theme.js"></script>
   <link rel="stylesheet" href="../styles/tokens.css">
   <link rel="stylesheet" href="../styles/components.css">
   <link rel="stylesheet" href="options.css">
@@ -72,7 +73,7 @@
         <p data-desc="custom" hidden>Extra domains to block everywhere, on top of the built-in list.</p>
         <p data-desc="stats" hidden>Counted on this computer only. Nothing is sent anywhere.</p>
         <p data-desc="backup" hidden>Save your allowlist and custom rules to a file, or load them from one.</p>
-        <p data-desc="about" hidden>Your version of Snip, and updates.</p>
+        <p data-desc="about" hidden>Your version of Snip, appearance and updates.</p>
       </header>
 
       <div class="update-banner" id="updateBanner" hidden>
@@ -191,6 +192,17 @@
 
       <section id="panel-about" class="panel" role="tabpanel" aria-labelledby="tab-about" hidden>
         <p class="note good-note" id="updateNote" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="updateNoteText"></span><button class="btn ghost" id="noteClose" type="button">OK</button></p>
+
+        <div class="card about-card">
+          <div class="about-row">
+            <span class="about-text"><b id="themeLabel">Appearance</b><span>Match the system, or always use light or dark.</span></span>
+            <div class="segmented" id="themeChoice" role="group" aria-labelledby="themeLabel">
+              <button type="button" data-theme-choice="system" aria-pressed="true">System</button>
+              <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+              <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+            </div>
+          </div>
+        </div>
 
         <div class="card about-card">
           <div class="about-row">

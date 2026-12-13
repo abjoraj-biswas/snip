@@ -98,6 +98,18 @@ async function init() {
   $('statsLink').addEventListener('click', openOptions('stats'));
   $('updateBanner').addEventListener('click', openOptions('about')); // notes, "Update now" and progress
   $('openOptions').addEventListener('click', openOptions('allowlist'));
+
+  // Appearance: System → Light → Dark (lib/theme.js applies and saves it)
+  const themeBtn = $('themeBtn');
+  const labelTheme = () => {
+    const { LABELS, NEXT, get } = window.snipTheme;
+    const text = `Appearance: ${LABELS[get()]}. Click for ${LABELS[NEXT[get()]]}.`;
+    themeBtn.title = text;
+    themeBtn.setAttribute('aria-label', text);
+  };
+  labelTheme();
+  window.snipTheme.onChange(labelTheme);
+  themeBtn.addEventListener('click', () => window.snipTheme.next());
   $('optionsLink').addEventListener('click', openOptions('allowlist'));
 
   // Live-update the page counter while the popup is open.

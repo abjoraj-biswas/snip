@@ -654,6 +654,17 @@ class MacPlatform(Platform):
         app.createcommand("tk::mac::ReopenApplication", app.show_window)
         app.createcommand("tk::mac::Quit", app.quit_app)
 
+    def on_appearance_changed(self, app, dark: bool) -> None:
+        """The whole app follows Snip's theme, not only Tk's drawing: title bars,
+        alerts, menus and the quick panel. (Without this, choosing Light on a
+        dark Mac would leave dark title bars on light windows.)"""
+        try:
+            from AppKit import NSAppearance, NSApplication
+            name = "NSAppearanceNameDarkAqua" if dark else "NSAppearanceNameAqua"
+            NSApplication.sharedApplication().setAppearance_(NSAppearance.appearanceNamed_(name))
+        except Exception:  # noqa: BLE001 (cosmetic)
+            log.debug("Could not set the app's appearance", exc_info=True)
+
     smooth_canvas = True
 
     def app_hidden(self) -> bool:  # Cmd+H: Tk still thinks the window is visible

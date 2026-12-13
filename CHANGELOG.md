@@ -7,6 +7,20 @@ From 1.4.0 on, the Chrome extension and the desktop apps share one version numbe
 they were numbered separately, so some entries say which part they are about. Versions 1.1.0 to
 1.3.1 were never published as downloads; 1.4.0 contains all of them.
 
+## [1.6.0] - 2026-12-13
+
+### Added
+- Appearance setting (System, Light or Dark) in the desktop apps (Settings) and the Chrome
+  extension (About tab). It applies at once without a restart, is saved (`theme` in
+  settings.json, `theme` in the extension's storage) and is used from the first moment the window
+  or page appears. System follows the computer's setting live.
+- A sun and moon button that cycles System → Light → Dark: in the app's sidebar, with a tooltip,
+  and in the Chrome popup. The popup and the options page follow each other's changes at once.
+
+### Changed
+- Switches that are off are drawn in a darker grey, so they stand out from the card (3:1 contrast,
+  WCAG AA). The dark theme's button hover colour is darker, so white text on it is easier to read.
+
 ## [1.5.0] - 2026-12-10
 
 ### Added

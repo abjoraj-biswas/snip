@@ -300,6 +300,7 @@ nav a[aria-selected="true"] .count { background: transparent; color: inherit; }
 .about-hint { line-height: 1.5; }
 .about-switch { padding-top: var(--s-4); border-top: 1px solid var(--c-line); flex-wrap: nowrap; cursor: pointer; }
 .about-switch .about-text { flex-basis: 0; }
+#themeChoice { flex: none; }
 .about-link { padding-top: var(--s-4); border-top: 1px solid var(--c-line); }
 .about-link .btn { text-decoration: none; }
 
@@ -311,7 +312,7 @@ nav a[aria-selected="true"] .count { background: transparent; color: inherit; }
   height: 26px;
   margin: 0;
   border-radius: var(--r-pill);
-  background: var(--c-line-strong);
+  background: var(--c-ink-muted);  /* off: 3:1 or more against the card (WCAG 1.4.11) */
   cursor: pointer;
   transition: background-color var(--x-motion) ease;
 }

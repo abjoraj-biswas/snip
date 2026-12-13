@@ -47,6 +47,13 @@ log = logging.getLogger(__name__)
 
 A = T.APP
 APPEARANCE = {"system": "System", "light": "Light", "dark": "Dark"}
+THEME_ICON = {"system": "system", "light": "sun", "dark": "moon"}
+THEME_NEXT = {"system": "light", "light": "dark", "dark": "system"}
+
+
+def theme_key(value) -> str:
+    """The saved "theme" setting, or "system" if it's missing or unknown."""
+    return value if value in APPEARANCE else "system"
 
 
 AUTO_UPDATE_CHECK_MS = 6 * 60 * 60 * 1000  # re-check every 6 hours
@@ -155,13 +162,15 @@ class App(ctk.CTk):
     STATS_REFRESH_MS = 5000
 
     def __init__(self, controller: Controller, start_hidden: bool = False):
-        ctk.set_appearance_mode(APPEARANCE.get(controller.settings.get("theme", "system"), "System"))
+        # Before the window exists, so it never shows the wrong colours.
+        ctk.set_appearance_mode(APPEARANCE[theme_key(controller.settings.get("theme"))])
         fonts.load()  # must happen before the Tk root exists
         super().__init__(fg_color=T.BG)
+        self.P = platform_base.current()
+        self.P.on_appearance_changed(self, ctk.get_appearance_mode() == "Dark")  # title bars too
         fonts.verify(self)
         scrolling.install(self)
         W.reset_cache()
-        self.P = platform_base.current()
         self.ctrl = controller
         self._queue: queue.Queue = queue.Queue()
         self._busy = False
@@ -307,8 +316,14 @@ class App(ctk.CTk):
             b.pack(padx=(14, 15), pady=(0, 4))
             self._nav[name] = b
 
-        ctk.CTkLabel(side, text=f"Version {platform_base.APP_VERSION.rsplit('.', 1)[0]}",
-                     font=font(T.FONT_SIZE["small"]), text_color=T.INK_MUTED, height=16).pack(side="bottom", pady=(8, 21))
+        foot = ctk.CTkFrame(side, fg_color="transparent")
+        foot.pack(side="bottom", pady=(4, 15))
+        ctk.CTkLabel(foot, text=f"Version {platform_base.APP_VERSION.rsplit('.', 1)[0]}",
+                     font=font(T.FONT_SIZE["small"]), text_color=T.INK_MUTED, height=16).pack(side="left", padx=(0, 6))
+        self.theme_btn = W.IconButton(foot, THEME_ICON[self.theme], self.cycle_theme)
+        self.theme_btn.pack(side="left")
+        self.theme_tip = W.Tooltip(self.theme_btn, lambda: f"Appearance: {APPEARANCE[self.theme]}. "
+                                          f"Click for {APPEARANCE[THEME_NEXT[self.theme]]}.")
         self.side_pill = W.Pill(side, height=24, pad=12, size=12, weight="medium", gap=6)
         self.side_pill.pack(side="bottom")
 
@@ -592,7 +607,7 @@ class App(ctk.CTk):
                                      lambda m: W.Toggle(m, self._on_auto_toggle, s["auto_update"]))
         self.theme_seg = self._row(card, "Appearance", "Match the system, or always use light or dark.",
                                    lambda m: W.Segmented(m, list(APPEARANCE.values()), self._on_theme))
-        self.theme_seg.set(APPEARANCE.get(s.get("theme", "system"), "System"))
+        self.theme_seg.set(APPEARANCE[self.theme])
 
         self.updates.build_settings(page)
 
@@ -781,12 +796,34 @@ class App(ctk.CTk):
             self.login_switch.select() if not want else self.login_switch.deselect()
             messagebox.showerror(*friendly_error(exc))
 
+    # ---- appearance ----
+    @property
+    def theme(self) -> str:
+        return theme_key(self.ctrl.settings.get("theme"))
+
     def _on_theme(self, label: str):
-        key = next(k for k, v in APPEARANCE.items() if v == label)
-        self.ctrl.settings["theme"] = key
-        self.ctrl.save_settings()
-        ctk.set_appearance_mode(label)
-        self.P.on_appearance_changed(self, ctk.get_appearance_mode() == "Dark")
+        self.set_theme(next(k for k, v in APPEARANCE.items() if v == label))
+
+    def cycle_theme(self):
+        """The sidebar's sun/moon button: System → Light → Dark."""
+        self.set_theme(THEME_NEXT[self.theme])
+
+    def set_theme(self, key: str):
+        """Save and apply at once: every widget redraws itself, no restart."""
+        key = theme_key(key)
+        if key != self.ctrl.settings.get("theme"):
+            self.ctrl.settings["theme"] = key
+            self.ctrl.save_settings()
+        self.theme_seg.set(APPEARANCE[key])
+        self.theme_btn.set_icon(THEME_ICON[key])
+        ctk.set_appearance_mode(APPEARANCE[key])  # calls _set_appearance_mode if the mode changes
+
+    def _set_appearance_mode(self, mode_string: str):
+        """CustomTkinter calls this when the mode changes: a choice in Snip, or
+        the system switching while "System" is chosen."""
+        super()._set_appearance_mode(mode_string)
+        if getattr(self, "P", None):
+            self.P.on_appearance_changed(self, mode_string.lower() == "dark")
 
     def _on_auto_toggle(self):
         self.ctrl.settings["auto_update"] = bool(self.auto_switch.get())
