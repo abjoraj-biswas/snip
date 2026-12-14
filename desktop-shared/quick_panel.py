@@ -142,3 +142,49 @@ class QuickPanel(tk.Toplevel):
     def _go(self, page: str | None) -> None:
         self.close()
         self.app.open_page(page or self.app.current_page)
+
+
+class BackgroundNotice(tk.Toplevel):
+    """Shown once, the first time the main window is closed: Snip is still
+    running, and where to find it. Looks like the quick panel and appears in
+    the same place (under the menu bar icon / above the tray)."""
+
+    SHOW_MS = 12_000
+
+    def __init__(self, app, text: str) -> None:
+        super().__init__(app)
+        self.withdraw()
+        self.app, self.P = app, app.P
+        self.title("Snip notice")
+        corner = self.P.style_panel(self)
+        card = W.Card(self, radius=A["radius_panel"] if corner else 0, fill=T.BG, border=T.LINE,
+                      bg_color=corner or T.BG, width=A["panel_width"])
+        card.pack(fill="both", expand=True)
+        inner = A["panel_width"] - 42
+        self.label = ctk.CTkLabel(card, text=text, font=W.font(T.FONT_SIZE["body"], "medium"), text_color=T.INK,
+                                  wraplength=inner, justify="center")
+        self.label.pack(padx=21, pady=(18, 0))
+        W.PillButton(card, "OK", self.close, kind="text", width=0, height=24, size=12).pack(pady=(8, 14))
+        self.bind("<Escape>", lambda e: self.close())
+        self.update_idletasks()
+        w, h = self.winfo_reqwidth(), self.winfo_reqheight()
+        x, y = self.P.panel_position(app, w, h)
+        self.geometry(f"{w}x{h}+{x}+{y}")
+        self.deiconify()
+        self.lift()
+        self.P.focus_panel(self)  # rounded corners on macOS
+        self._timer = self.after(self.SHOW_MS, self.close)
+
+    # CustomTkinter calls these on its own windows when the display scaling changes.
+    def block_update_dimensions_event(self):
+        pass
+
+    def unblock_update_dimensions_event(self):
+        pass
+
+    def close(self) -> None:
+        if self._timer is not None:
+            self.after_cancel(self._timer)
+            self._timer = None
+        if self.winfo_exists():
+            self.destroy()

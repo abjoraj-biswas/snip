@@ -39,7 +39,7 @@ import platform_base
 import updater
 import widgets as W
 from controller import Controller
-from quick_panel import QuickPanel
+from quick_panel import BackgroundNotice, QuickPanel
 from update_ui import Updates
 from widgets import Card, PillButton, WrapLabel, display_font, font
 
@@ -47,8 +47,6 @@ log = logging.getLogger(__name__)
 
 A = T.APP
 APPEARANCE = {"system": "System", "light": "Light", "dark": "Dark"}
-THEME_ICON = {"system": "system", "light": "sun", "dark": "moon"}
-THEME_NEXT = {"system": "light", "light": "dark", "dark": "system"}
 
 
 def theme_key(value) -> str:
@@ -167,6 +165,8 @@ class App(ctk.CTk):
         fonts.load()  # must happen before the Tk root exists
         super().__init__(fg_color=T.BG)
         self.P = platform_base.current()
+        if start_hidden:  # at login: never visible (withdrawn below, once it's built)
+            self.attributes("-alpha", 0.0)
         self.P.on_appearance_changed(self, ctk.get_appearance_mode() == "Dark")  # title bars too
         fonts.verify(self)
         scrolling.install(self)
@@ -179,6 +179,7 @@ class App(ctk.CTk):
         self._say_job = None
         self.menubar = None
         self.panel: QuickPanel | None = None
+        self.notice: BackgroundNotice | None = None
         self.current_page = "Dashboard"
         self.milestone_text = ""
         self.recorder = None
@@ -197,8 +198,13 @@ class App(ctk.CTk):
         self.P.setup_window(self)  # Dock handling on macOS, dark title bar on Windows
 
         self._start_menubar()
-        if start_hidden and self.menubar:
-            self.withdraw()
+        if start_hidden:
+            if self.menubar:  # straight to the menu bar: no window, no Dock icon
+                self.withdraw()
+                self.P.show_in_dock(self, False)
+            self.attributes("-alpha", 1.0)
+            if not self.menubar:  # nowhere to find it otherwise
+                self.show_window()
 
         self.after(100, self._poll_queue)
         self.after(4000, self._auto_update_check)
@@ -319,11 +325,7 @@ class App(ctk.CTk):
         foot = ctk.CTkFrame(side, fg_color="transparent")
         foot.pack(side="bottom", pady=(4, 15))
         ctk.CTkLabel(foot, text=f"Version {platform_base.APP_VERSION.rsplit('.', 1)[0]}",
-                     font=font(T.FONT_SIZE["small"]), text_color=T.INK_MUTED, height=16).pack(side="left", padx=(0, 6))
-        self.theme_btn = W.IconButton(foot, THEME_ICON[self.theme], self.cycle_theme)
-        self.theme_btn.pack(side="left")
-        self.theme_tip = W.Tooltip(self.theme_btn, lambda: f"Appearance: {APPEARANCE[self.theme]}. "
-                                          f"Click for {APPEARANCE[THEME_NEXT[self.theme]]}.")
+                     font=font(T.FONT_SIZE["small"]), text_color=T.INK_MUTED, height=16).pack()
         self.side_pill = W.Pill(side, height=24, pad=12, size=12, weight="medium", gap=6)
         self.side_pill.pack(side="bottom")
 
@@ -605,7 +607,9 @@ class App(ctk.CTk):
             lambda m: W.Toggle(m, self._on_login_toggle, s["start_at_login"] and self.P.autostart_enabled()))
         self.auto_switch = self._row(card, "Update blocklists automatically", self.P.update_hint,
                                      lambda m: W.Toggle(m, self._on_auto_toggle, s["auto_update"]))
-        self.theme_seg = self._row(card, "Appearance", "Match the system, or always use light or dark.",
+
+        card = self._group(page, "Appearance")
+        self.theme_seg = self._row(card, "Theme", "Match the system, or always use light or dark.",
                                    lambda m: W.Segmented(m, list(APPEARANCE.values()), self._on_theme))
         self.theme_seg.set(APPEARANCE[self.theme])
 
@@ -790,7 +794,8 @@ class App(ctk.CTk):
         want = bool(self.login_switch.get())
         try:
             self.ctrl.set_autostart(want)
-            self._done("Snip will start at login." if want else "Start at login turned off.")
+            self._done(f"Snip will open in the {self.P.tray_place} at login." if want
+                       else "Snip won't open at login any more.")
         except Exception as exc:  # noqa: BLE001
             log.exception("autostart change failed")
             self.login_switch.select() if not want else self.login_switch.deselect()
@@ -804,10 +809,6 @@ class App(ctk.CTk):
     def _on_theme(self, label: str):
         self.set_theme(next(k for k, v in APPEARANCE.items() if v == label))
 
-    def cycle_theme(self):
-        """The sidebar's sun/moon button: System → Light → Dark."""
-        self.set_theme(THEME_NEXT[self.theme])
-
     def set_theme(self, key: str):
         """Save and apply at once: every widget redraws itself, no restart."""
         key = theme_key(key)
@@ -815,7 +816,6 @@ class App(ctk.CTk):
             self.ctrl.settings["theme"] = key
             self.ctrl.save_settings()
         self.theme_seg.set(APPEARANCE[key])
-        self.theme_btn.set_icon(THEME_ICON[key])
         ctk.set_appearance_mode(APPEARANCE[key])  # calls _set_appearance_mode if the mode changes
 
     def _set_appearance_mode(self, mode_string: str):
@@ -918,6 +918,8 @@ class App(ctk.CTk):
 
     # ------------------------------------------------------- window control
     def show_window(self):
+        """From the menu bar / tray, the Dock, a second launch, or Applications."""
+        self.P.show_in_dock(self, True)  # the Dock icon comes back first
         self.deiconify()
         self.P.bring_to_front(self)
         self.refresh_status()
@@ -933,10 +935,23 @@ class App(ctk.CTk):
         self.panel.toggle()
 
     def hide_window(self):
-        if self.menubar:
-            self.withdraw()
-        else:
+        """The close button (and Cmd+W): Snip keeps running in the menu bar /
+        tray, without a Dock icon or taskbar button. Quit is in that menu."""
+        if not self.menubar:  # nowhere to find it again: really quit
             self.quit_app()
+            return
+        if self.state() == "withdrawn":
+            return
+        self.withdraw()
+        self.P.show_in_dock(self, False)
+        if not self.ctrl.settings.get("background_notice_shown"):
+            self.ctrl.settings["background_notice_shown"] = True
+            self.ctrl.save_settings()
+            self.after(200, self.show_background_notice)
+
+    def show_background_notice(self):
+        self.notice = BackgroundNotice(
+            self, f"Snip is still running in the {self.P.tray_place}. Quit it from there anytime.")
 
     def quit_app(self, force: bool = False):
         if self._busy and not force and not messagebox.askyesno(

@@ -481,77 +481,12 @@ class IconButton(Clickable):
         self._icon = icon
         self._start()
 
-    def set_icon(self, icon: str):
-        self._set_flag("_icon", icon)
-
     def paint(self, c, w, h):
         if self._hover or self._focus:
             round_rect(c, 0, 0, w, h, h // 2, self.color(T.SURFACE_HOVER),
                        self.color(T.SIGNAL) if self._focus else None, self.px(2) if self._focus else 0)
         s = self.px(18)
         shape(c, self._icon, (w - s) // 2, (h - s) // 2, s, self.color(T.INK if self._hover else T.INK_MUTED))
-
-
-class Tooltip:
-    """A small label next to a widget, shown after a short hover or on keyboard
-    focus. `text` is a function, so it always says the current thing."""
-
-    DELAY_MS = 450
-
-    def __init__(self, widget, text: Callable[[], str]):
-        self.widget, self.text = widget, text
-        self._job = None
-        self._win: tk.Toplevel | None = None
-        target = getattr(widget, "_canvas", widget)
-        for seq, fn in (("<Enter>", self._schedule), ("<Leave>", self.hide), ("<ButtonPress>", self.hide),
-                        ("<FocusIn>", self._schedule), ("<FocusOut>", self.hide)):
-            target.bind(seq, fn, add="+")
-
-    def _schedule(self, _e=None):
-        self._cancel()
-        self._job = self.widget.after(self.DELAY_MS, self.show)
-
-    def _cancel(self):
-        if self._job:
-            self.widget.after_cancel(self._job)
-            self._job = None
-
-    def show(self):
-        self._job = None
-        self.hide()
-        if not self.widget.winfo_viewable():
-            return
-        win = self._win = tk.Toplevel(self.widget)
-        win.withdraw()
-        if sys.platform == "darwin":  # macOS draws a plain overrideredirect window only once it has focus
-            win.tk.call("::tk::unsupported::MacWindowStyle", "style", win._w, "help", "none")
-        else:
-            win.overrideredirect(True)
-        try:
-            win.attributes("-topmost", True)
-        except tk.TclError:
-            pass
-        mode = 1 if ctk.get_appearance_mode() == "Dark" else 0
-        # Opposite colours stand out from the window in both themes.
-        win.configure(bg=T.INK[mode])
-        family, style = fonts.face("body", WEIGHTS["medium"])
-        size = self.widget.px(T.FONT_SIZE["small"]) if hasattr(self.widget, "px") else T.FONT_SIZE["small"]
-        tk.Label(win, text=self.text(), bg=T.INK[mode], fg=T.BG[mode], padx=10, pady=5,
-                 font=(family, -size, style)).pack()
-        win.update_idletasks()
-        w = self.widget
-        x = w.winfo_rootx() + w.winfo_width() // 2 - win.winfo_reqwidth() // 2
-        y = w.winfo_rooty() - win.winfo_reqheight() - 6
-        if y < 0:
-            y = w.winfo_rooty() + w.winfo_height() + 6
-        win.geometry(f"+{max(0, x)}+{y}")
-        win.deiconify()
-
-    def hide(self, _e=None):
-        self._cancel()
-        if self._win is not None:
-            self._win.destroy()
-            self._win = None
 
 
 class Toggle(Clickable):

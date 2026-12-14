@@ -34,6 +34,8 @@ DEFAULTS: dict = {
     "dns_fallback": ["1.1.1.1", "9.9.9.9"],
     # The one-time "you can delete the old MyAdBlocker app" note was shown.
     "legacy_app_notice_shown": False,
+    # The one-time "Snip is still running in the menu bar" note after closing the window.
+    "background_notice_shown": False,
 }
 UPDATE_INTERVAL_DAYS = 7
 

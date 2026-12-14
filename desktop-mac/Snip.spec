@@ -28,7 +28,7 @@ a = Analysis(
         (os.path.join(HERE, 'assets'), 'assets'),     # menubar.png
     ] + extension,
     # Imported at runtime only: the pystray backend and the menu bar module.
-    hiddenimports=['pystray._darwin', 'menubar', 'status_icon', 'stats', 'stats_ui', 'widgets', 'render', 'scrolling', 'quick_panel', 'legacy', 'migration',
+    hiddenimports=['pystray._darwin', 'AppKit', 'menubar', 'status_icon', 'stats', 'stats_ui', 'widgets', 'render', 'scrolling', 'quick_panel', 'legacy', 'migration',
                    'dns_filter', 'dns_service', 'native_host', 'sqlite3', 'updater', 'update_ui', 'extension_files', 'certifi'],
     hookspath=[],
     hooksconfig={},

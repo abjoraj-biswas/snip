@@ -265,11 +265,14 @@ The app adds this block to the end of the hosts file and never changes any line 
   tells you.
 - Same features, UI and theme on both platforms:
   - Dashboard, Blocklists (StevenBlack, AdGuard DNS, OISD small), Custom block list and
-    allowlist (the allowlist wins), Settings (start at login, auto-update every 7 days,
+    allowlist (the allowlist wins), Settings (open at login, auto-update every 7 days,
     restore original, appearance).
   - A menu bar (Mac) / system tray (Windows) icon with Enable, Disable, Open quick panel, Open
-    and Quit; it's in colour when on and grey when off. Closing the window keeps the app
-    running there. On Windows, a left-click on the icon opens the quick panel.
+    and Quit; it's in colour when on and grey when off. Closing the window (or Cmd+W) keeps the
+    app running there, like Adobe Creative Cloud: on a Mac the Dock icon goes away until the
+    window is opened again, on Windows the taskbar button. Quit Snip from that menu, with Cmd+Q
+    or Snip → Quit; blocking stays on after quitting. On Windows, a left-click on the icon opens
+    the quick panel.
   - Only one copy runs. Opening it again brings the existing window to the front.
 - Command line (both platforms): `--status`, `--enable`, `--disable`, `--update`, `--restore`,
   `--restore-dns` (emergency: switch the DNS filter off) and `--background` (start hidden;
@@ -788,7 +791,7 @@ About tab shows how to update by hand.
 3. **Windows app:** get the installer (latest release, or `build.bat` + Inno
    Setup on a PC), run it (SmartScreen: **More info → Run anyway**), click **Yes** in the UAC
    prompt, flip the switch. If Defender blocks it, allow it as described above.
-4. *(Optional)* **Settings → Start at login / Start with Windows.**
+4. *(Optional)* **Settings → Open Snip at login / Start with Windows.**
 5. *(Optional)* **Settings → Blocking method → DNS filter** to count every blocked lookup.
    Then check that websites still load.
 6. *(Optional)* **Chrome statistics:** export the extension's settings (Options → Export),

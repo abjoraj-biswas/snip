@@ -448,6 +448,10 @@ class Platform:
             Image.open(self.resource_path("assets/icon.png")).resize((256, 256)))
         app.iconphoto(True, app._icon_photo)
 
+    def show_in_dock(self, app, shown: bool) -> None:
+        """macOS: the Dock icon (and Cmd+Tab) only while the window is open.
+        Elsewhere hiding the window is enough (no taskbar button when withdrawn)."""
+
     def bring_to_front(self, app) -> None:
         """Raise and focus the (already deiconified) main window."""
         app.lift()
