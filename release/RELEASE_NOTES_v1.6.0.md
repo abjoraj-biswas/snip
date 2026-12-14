@@ -1,4 +1,4 @@
-**Snip now comes in light and dark.** Choose System, Light or Dark in the Mac and Windows app and in the Chrome extension. System follows your computer, also when it switches by itself in the evening.
+**Snip now comes in light and dark, and keeps working quietly in the menu bar.** Choose System, Light or Dark in the Mac and Windows app and in the Chrome extension. Closing Snip's window no longer leaves an icon in your Dock: Snip keeps blocking from the menu bar.
 
 <p>
   <img src="https://raw.githubusercontent.com/abjoraj-biswas/snip/v1.6.0/release/screenshots/v1.6.0/desktop-light.png" alt="The Snip app's Settings page in light mode, with the Appearance setting" width="380">
@@ -11,8 +11,11 @@
 
 ## What's new
 
-- **Appearance: System, Light or Dark.** In the app under **Settings → General**, in Chrome on the **About** tab. The change shows at once, everywhere, without restarting.
-- **A quick switch.** The sun and moon button at the bottom of the app's sidebar, and at the top of the Chrome popup, goes System → Light → Dark.
+- **Appearance → Theme: System, Light or Dark.** In the app under **Settings → Appearance**, in Chrome on the **About** tab. System follows your computer, also when it switches by itself in the evening. The change shows at once, everywhere, without restarting, and the popup follows too.
+- **Snip stays in the menu bar.** Closing the window (or pressing Cmd+W) hides it, and on a Mac the Dock icon and its dot go away too, like Adobe Creative Cloud. Blocking, statistics and updates keep working. Open Snip again from its menu bar icon, from Applications or Launchpad. On Windows, Snip stays in the system tray and leaves the taskbar.
+- **Quitting is in the menu.** Choose **Quit Snip** from the menu bar or tray icon, or press Cmd+Q. Blocking stays on after you quit.
+- **A one-time hint.** The first time you close the window, Snip tells you it's still running in the menu bar.
+- **Open Snip at login.** In **Settings → General**. Snip then starts in the menu bar only: no window and no Dock icon.
 - **Easier to see.** Switches that are off now stand out from the card behind them, and a button colour in dark mode has more contrast.
 
 The full list is in the [changelog](https://github.com/abjoraj-biswas/snip/blob/v1.6.0/CHANGELOG.md).
@@ -61,8 +64,8 @@ Don't turn off Gatekeeper for your whole Mac. These steps only allow Snip.
 
 ### Mac
 1. Download the zip, open it, and drag **Snip** into **Applications**.
-2. Open Snip. macOS stops it the first time, because the app isn't registered with Apple. Close the message.
-3. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. On macOS 14 or older you can also right-click Snip and choose **Open**.
+2. Open Snip. macOS stops it the first time, because the app isn't registered with Apple. Click **Done**.
+3. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**, then confirm with **Open** (and your Mac password if asked). On macOS 14 or older you can also right-click Snip and choose **Open**.
 4. Click the power button and enter your Mac password.
 
 ### Windows
@@ -75,9 +78,10 @@ Don't turn off Gatekeeper for your whole Mac. These steps only allow Snip.
 
 ## Upgrading
 
-Your settings and statistics stay. In the app (**Settings → Updates**) and in Chrome (the
-**About** tab), click **Update now** when Snip tells you about the new version.
-Snip starts in **System**, so it looks the same as before until you choose.
+Your settings and statistics stay. Snip starts in **System**, so it looks the same as before until you choose.
+
+- **From 1.5.0:** in the app (**Settings → Updates**) and in Chrome (the **About** tab), click **Update now** when Snip tells you about the new version.
+- **From 1.3 or older:** those versions can't update themselves. Download 1.6.0 above once and install it over the old one (on a Mac: quit Snip, drag the new **Snip** into **Applications** and choose **Replace**, then follow the first-time steps above). From then on the built-in updater handles it.
 
 ## Known limitations
 - **YouTube may make you wait.** Some videos show a black screen for a while (7 to 35 seconds in our tests) before they start, without an ad. YouTube's servers do this, so Snip can't prevent it. Ads can also come back when YouTube changes its site, until Snip is updated.

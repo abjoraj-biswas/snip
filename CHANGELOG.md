@@ -7,17 +7,27 @@ From 1.4.0 on, the Chrome extension and the desktop apps share one version numbe
 they were numbered separately, so some entries say which part they are about. Versions 1.1.0 to
 1.3.1 were never published as downloads; 1.4.0 contains all of them.
 
-## [1.6.0] - 2026-12-13
+## [1.6.0] - 2026-12-14
 
 ### Added
-- Appearance setting (System, Light or Dark) in the desktop apps (Settings) and the Chrome
+- Appearance → Theme (System, Light or Dark) in the desktop apps (Settings) and the Chrome
   extension (About tab). It applies at once without a restart, is saved (`theme` in
   settings.json, `theme` in the extension's storage) and is used from the first moment the window
-  or page appears. System follows the computer's setting live.
-- A sun and moon button that cycles System → Light → Dark: in the app's sidebar, with a tooltip,
-  and in the Chrome popup. The popup and the options page follow each other's changes at once.
+  or page appears. System follows the computer's setting live. An open popup and other options
+  pages follow a change at once.
+- Closing the window (or Cmd+W) keeps Snip running in the menu bar (Mac) or system tray
+  (Windows). On a Mac the Dock icon and its dot disappear while the window is hidden, and Snip
+  isn't in Cmd+Tab; on Windows the taskbar button goes away. Blocking, statistics, blocklist
+  refresh and update checks keep working. The menu bar/tray icon, Applications, Launchpad or a
+  second launch bring the window (and the Dock icon) back; only one copy ever runs.
+- The first time the window is closed, a small note says Snip is still running in the menu bar
+  and can be quit from there. It's shown once.
 
 ### Changed
+- "Start at login" is now called "Open Snip at login" on the Mac. Snip then starts in the menu
+  bar only, without a window or Dock icon.
+- Quit Snip from the menu bar/tray menu, with Cmd+Q or with Snip → Quit. Blocking stays on after
+  quitting.
 - Switches that are off are drawn in a darker grey, so they stand out from the card (3:1 contrast,
   WCAG AA). The dark theme's button hover colour is darker, so white text on it is easier to read.
 
