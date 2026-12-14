@@ -193,9 +193,10 @@
       <section id="panel-about" class="panel" role="tabpanel" aria-labelledby="tab-about" hidden>
         <p class="note good-note" id="updateNote" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="updateNoteText"></span><button class="btn ghost" id="noteClose" type="button">OK</button></p>
 
-        <div class="card about-card">
+        <div class="card about-card" role="group" aria-labelledby="appearanceTitle">
+          <h2 class="stat-label" id="appearanceTitle">Appearance</h2>
           <div class="about-row">
-            <span class="about-text"><b id="themeLabel">Appearance</b><span>Match the system, or always use light or dark.</span></span>
+            <span class="about-text"><b id="themeLabel">Theme</b><span>Match the system, or always use light or dark.</span></span>
             <div class="segmented" id="themeChoice" role="group" aria-labelledby="themeLabel">
               <button type="button" data-theme-choice="system" aria-pressed="true">System</button>
               <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>

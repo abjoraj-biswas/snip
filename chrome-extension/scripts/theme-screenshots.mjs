@@ -10,7 +10,8 @@
  * - the choice is applied before the first paint, from the cached copy, even
  *   while chrome.storage hasn't answered yet (no flash of the wrong theme)
  * - the stored value wins over a stale cached copy
- * - a change in the popup shows at once on an open options page, and back
+ * - the popup has no theme button (the setting is on the options page)
+ * - a change on one options page shows at once in an open popup and in other options pages
  * The chrome API is mocked (the pages are served from a stand-in website).
  */
 import { mkdirSync } from 'node:fs';
@@ -147,11 +148,7 @@ for (const os of ['light', 'dark']) {
     const popup = await openPopup(ctx);
     const c = await colours(popup);
     check(`popup, OS ${os}, ${theme}: ${want} colours`, c.bg === BG[want] && c.theme === theme, c);
-    const label = await popup.getAttribute('#themeBtn', 'aria-label');
-    check(`popup, OS ${os}, ${theme}: button says so`, label.startsWith(`Appearance: ${theme[0].toUpperCase()}${theme.slice(1)}.`), label);
-    const icon = await popup.evaluate(() => [...document.querySelectorAll('#themeBtn svg')]
-      .filter((s) => getComputedStyle(s).display !== 'none').map((s) => s.getAttribute('class')));
-    check(`popup, OS ${os}, ${theme}: one icon, the right one`, icon.length === 1 && icon[0] === `i-${theme}`, icon);
+    check(`popup, OS ${os}, ${theme}: no theme button`, (await popup.$('#themeBtn')) === null);
     await popup.screenshot({ path: path.join(SHOTS, `popup-os-${os}-${theme}.png`), fullPage: true });
     await popup.close();
     for (const tab of TABS) {
@@ -209,24 +206,27 @@ for (const os of ['light', 'dark']) {
   await ctx.close();
 }
 
-// 5. Live sync: popup → options and back, saved in storage
+// 5. Live sync: options → popup and another options page, saved in storage
 {
   const { ctx, store } = await context(browser, 'light', { stored: 'system', cached: 'system' });
   const options = await openOptions(ctx, 'about');
+  const other = await openOptions(ctx, 'stats');
   const popup = await openPopup(ctx);
-  await popup.click('#themeBtn'); // System → Light
-  await popup.click('#themeBtn'); // Light → Dark
-  await options.waitForFunction(() => document.documentElement.dataset.theme === 'dark', null, { timeout: 3000 }).catch(() => {});
-  const o = await colours(options);
-  const pressed = await options.$$eval('#themeChoice [aria-pressed="true"]', (b) => b.map((x) => x.dataset.themeChoice));
-  check('popup button cycles System → Light → Dark and saves it', store.theme === 'dark', store);
-  check('the open options page follows at once', o.theme === 'dark' && o.bg === BG.dark && pressed[0] === 'dark', { o, pressed });
+  const title = await options.$eval('#appearanceTitle', (e) => e.textContent.trim());
+  const row = await options.$eval('#themeLabel', (e) => e.textContent.trim());
+  check('options: Appearance section with a Theme row', title === 'Appearance' && row === 'Theme', { title, row });
+  await options.click('#themeChoice [data-theme-choice="dark"]');
+  for (const p of [popup, other]) {
+    await p.waitForFunction(() => document.documentElement.dataset.theme === 'dark', null, { timeout: 3000 }).catch(() => {});
+  }
+  const pd = await colours(popup);
+  const od = await colours(other);
+  check('choosing Dark saves it', store.theme === 'dark', store);
+  check('an open popup and another options page follow at once', pd.bg === BG.dark && od.bg === BG.dark, { pd, od });
   await options.click('#themeChoice [data-theme-choice="light"]');
   await popup.waitForFunction(() => document.documentElement.dataset.theme === 'light', null, { timeout: 3000 }).catch(() => {});
   const p = await colours(popup);
-  const label = await popup.getAttribute('#themeBtn', 'aria-label');
-  check('choosing Light in options shows at once in the popup', p.theme === 'light' && p.bg === BG.light && store.theme === 'light'
-    && label === 'Appearance: Light. Click for Dark.', { p, store, label });
+  check('choosing Light in options shows at once in the popup', p.theme === 'light' && p.bg === BG.light && store.theme === 'light', { p, store });
   await options.screenshot({ path: path.join(SHOTS, 'live-options-after.png'), fullPage: true });
   await popup.screenshot({ path: path.join(SHOTS, 'live-popup-after.png'), fullPage: true });
   await ctx.close();
