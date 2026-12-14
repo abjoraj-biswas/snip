@@ -74,7 +74,7 @@ startup_mode = ctk.get_appearance_mode()
 
 def shot(win, name: str, mode: str, top=None) -> None:
     win.lift()
-    if top is not None:  # e.g. the tooltip, which belongs above the window
+    if top is not None:  # a window that belongs above this one
         top.lift()
     win.update()
     win.after(350)
@@ -101,13 +101,6 @@ def screens(mode: str) -> None:
             shot(app, f"{page.lower()}-end", mode)
             scroll(page, 0)
     app.show_page("Dashboard")
-    app.attributes("-topmost", False)  # macOS keeps a tooltip under an always-on-top window
-    app.lift()
-    app.focus_force()
-    app.update()
-    app.theme_tip.show()
-    shot(app, "sidebar-tooltip", mode, top=app.theme_tip._win)
-    app.theme_tip.hide()
     app.toggle_panel()
     shot(app.panel, "quick-panel", mode)
     app.panel.close()

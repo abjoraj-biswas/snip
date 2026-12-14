@@ -16,11 +16,9 @@ body { width: 320px; margin: 0; }
 /* ---- Top bar: 32px | 1fr | 32px ------------------------------------------ */
 .topbar {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;  /* the wordmark stays in the middle */
+  grid-template-columns: 32px 1fr 32px;
   align-items: center;
 }
-.topbar-side { display: flex; gap: var(--s-1); }
-.topbar-side.end { justify-content: flex-end; }
 .round-btn {
   display: grid;
   place-items: center;
@@ -32,14 +30,6 @@ body { width: 320px; margin: 0; }
 }
 .round-btn:hover { background: var(--c-surface-hover); color: var(--c-ink); }
 .round-btn svg { width: 18px; height: 18px; }
-button.round-btn { padding: 0; border: 0; background: transparent; cursor: pointer; font: inherit; }
-button.round-btn:hover { background: var(--c-surface-hover); }
-
-/* The theme button shows the current choice (set on <html> by lib/theme.js). */
-.theme-btn svg { display: none; }
-:root:not([data-theme]) .theme-btn .i-system,
-:root[data-theme="light"] .theme-btn .i-light,
-:root[data-theme="dark"] .theme-btn .i-dark { display: block; }
 
 /* ---- Hero power button ----------------------------------------------------- */
 .hero { display: grid; place-items: center; }

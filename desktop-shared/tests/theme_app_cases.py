@@ -80,7 +80,7 @@ def test_applied_at_startup_before_the_window_shows(make_app, saved, mode, index
     assert make_app.hook.calls[0] == (mode == "Dark", False)
     app.update()
     assert app.cget("bg") == T.BG[index]
-    assert app.theme_seg.get() == mode and app.theme_btn._icon == ui.THEME_ICON[saved]
+    assert app.theme_seg.get() == mode
 
 
 def test_switching_applies_at_once_and_is_saved(make_app):
@@ -91,21 +91,32 @@ def test_switching_applies_at_once_and_is_saved(make_app):
     assert ctk.get_appearance_mode() == "Light"
     assert settings_mod.load()["theme"] == "light"
     assert app.cget("bg") == T.BG[0]
-    assert app.theme_seg.get() == "Light" and app.theme_btn._icon == "sun"
+    assert app.theme_seg.get() == "Light"
     assert make_app.hook.calls == [(False, make_app.hook.calls[0][1])]  # the title bar follows too
     app._on_theme("Dark")  # the Settings control
     assert settings_mod.load()["theme"] == "dark" and ctk.get_appearance_mode() == "Dark"
-    assert app.theme_btn._icon == "moon" and make_app.hook.calls[-1][0] is True
+    assert app.theme_seg.get() == "Dark" and make_app.hook.calls[-1][0] is True
 
 
-def test_sidebar_button_cycles(make_app):
+def test_theme_is_a_settings_row_not_a_sidebar_button(make_app):
+    import widgets as W
     app = make_app("system")
-    seen = []
-    for _ in range(4):
-        app.theme_btn.invoke()
-        seen.append(settings_mod.load()["theme"])
-    assert seen == ["light", "dark", "system", "light"]
-    assert app.theme_tip.text() == "Appearance: Light. Click for Dark."
+    side = app._nav["Dashboard"].master
+    assert not any(isinstance(w, W.IconButton) for w in descendants(side))  # no theme button
+    settings = list(descendants(app._scrollers["Settings"]))
+    sections = [w._text for w in settings if isinstance(w, W.TrackedLabel)]
+    assert sections[:2] == ["General", "Appearance"]
+    titles = [w.cget("text") for w in settings if isinstance(w, ctk.CTkLabel)]
+    assert "Theme" in titles
+    for label, key in (("Light", "light"), ("Dark", "dark"), ("System", "system")):
+        app._on_theme(label)  # what the segmented control calls
+        assert settings_mod.load()["theme"] == key and app.theme_seg.get() == label
+
+
+def descendants(w):
+    for c in w.winfo_children():
+        yield c
+        yield from descendants(c)
 
 
 def test_system_follows_the_os_live(make_app, monkeypatch):

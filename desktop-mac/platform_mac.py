@@ -345,7 +345,7 @@ class MacPlatform(Platform):
     name = "macOS"
     device_name = "this Mac"
     tray_place = "menu bar"
-    autostart_title = "Start at login"
+    autostart_title = "Open Snip at login"
     autostart_description = "Open Snip in the menu bar when you log in (adds a LaunchAgent)."
     update_hint = "Download fresh lists every 7 days. Applying them asks for your password."
     cancelled_message = "The password prompt was cancelled. Nothing was changed."
@@ -650,9 +650,52 @@ class MacPlatform(Platform):
             cf.CFRelease(url)
 
     def setup_window(self, app) -> None:
-        # Clicking the Dock icon re-opens the window; Cmd+Q really quits.
+        # Clicking the Dock icon, or opening Snip again from Applications or
+        # Launchpad, re-opens the window; Cmd+Q and Snip > Quit really quit.
         app.createcommand("tk::mac::ReopenApplication", app.show_window)
         app.createcommand("tk::mac::Quit", app.quit_app)
+        # Cmd+W closes the main window like its red button (bound on the window
+        # itself, so it doesn't act in dialogs or the quick panel).
+        app.bind("<Command-w>", lambda e: app.hide_window())
+        app.bind("<Command-W>", lambda e: app.hide_window())
+
+    def show_in_dock(self, app, shown: bool) -> None:
+        """Regular app (Dock icon, Cmd+Tab, menu bar) while the window is open;
+        Accessory (only the menu bar icon, like Adobe Creative Cloud) while it's
+        hidden. Not LSUIElement in Info.plist: then the Dock icon could never show.
+
+        Only after Tk has started: AppKit's NSApplication must be Tk's own
+        subclass, and asking for it earlier would create a plain one."""
+        try:
+            from AppKit import (NSApplication, NSApplicationActivationPolicyAccessory,
+                                NSApplicationActivationPolicyRegular)
+            ns = NSApplication.sharedApplication()
+            ns.setActivationPolicy_(NSApplicationActivationPolicyRegular if shown
+                                    else NSApplicationActivationPolicyAccessory)
+        except Exception:  # noqa: BLE001 (the Dock icon just stays)
+            log.warning("Could not change the Dock icon", exc_info=True)
+            return
+        if not shown:
+            return
+        # Back in the Dock, macOS shows a plain tile: give it Snip's icon again.
+        photo = getattr(app, "_icon_photo", None)
+        if photo is not None:
+            app.iconphoto(True, photo)
+
+        # Activating in the same instant as the switch is ignored (the window
+        # would open behind the app in front), so a moment later.
+        def activate():
+            try:
+                if hasattr(ns, "activate"):  # macOS 14+
+                    ns.activate()
+                else:
+                    ns.activateIgnoringOtherApps_(True)
+            except Exception:  # noqa: BLE001
+                log.debug("Could not activate the app", exc_info=True)
+            app.lift()
+            app.focus_force()
+
+        app.after(80, activate)
 
     def on_appearance_changed(self, app, dark: bool) -> None:
         """The whole app follows Snip's theme, not only Tk's drawing: title bars,
